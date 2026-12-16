@@ -3,7 +3,6 @@ name: Build Android APK
 on:
   push:
     branches: [ main ]
-    paths: [ 'android/**', '.github/workflows/build-android.yml' ]
   workflow_dispatch:
 
 jobs:
@@ -11,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Unzip project
+        run: unzip -q Mark-LVIII-mobile.zip
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -21,9 +22,9 @@ jobs:
       - name: Accept SDK licenses
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
       - name: Build debug APK
-        working-directory: android
+        working-directory: Mark-LVIII-main/android
         run: gradle --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: JARVIS-Mobile-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: Mark-LVIII-main/android/app/build/outputs/apk/debug/app-debug.apk
