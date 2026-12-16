@@ -10,21 +10,31 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - name: Unzip project
-        run: unzip -q Mark-LVIII-mobile.zip
+        run: unzip -q -o Mark-LVIII-mobile.zip
+
+      - name: Fix PcActivity
+        run: sed -i 's/@MainActivity/@PcActivity/g' Mark-LVIII-main/android/app/src/main/java/com/jarvis/mobile/PcActivity.kt
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+
       - name: Accept SDK licenses
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
       - name: Build debug APK
         working-directory: Mark-LVIII-main/android
-        run: gradle --no-daemon assembleDebug
+        run: gradle --no-daemon assembleDebug --continue
+
       - uses: actions/upload-artifact@v4
         with:
           name: JARVIS-Mobile-apk
           path: Mark-LVIII-main/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
